@@ -13,8 +13,8 @@
     "migrate": "drizzle-kit migrate",
     "criapresenca": "tsx src/teste/job/criaPresencaJob.ts",
     "fechapresenca": "tsx src/teste/job/fechaPresencaJob.ts",
-    "teste": "vitest run",
-    "teste:watch": "vitest"
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "keywords": [],
   "author": "",

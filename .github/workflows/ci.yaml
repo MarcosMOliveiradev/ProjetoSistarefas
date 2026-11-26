@@ -1,0 +1,88 @@
+name: SisTarefas - CI
+
+# Executa quando houver push ou Pull Request
+on:
+  push:
+  pull_request:
+
+# Permissões mínimas necessárias
+permissions:
+  contents: read
+
+# Cancela execuções antigas da mesma branch
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  # ===================================
+  # JOB 1: TESTES E BUILD
+  # ===================================
+
+  validate:
+    name: Tests and Build
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # Baixa o código do repositório
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Configura Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26.13.0
+
+      # Instala pnpm
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10.34.9
+          run_install: false
+          cache: true
+
+      # Instala as dependências
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Executa os testes unitários
+      - name: Run unit tests
+        env:
+          NODE_ENV: test
+          PORT: 3333
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/sistarefas_test
+          JWT_SECRET: ci-only-secret-not-used-in-production-123456
+          ACCESS_TOKEN: ci-only-token
+        run: pnpm exec turbo run test
+
+      # Compila frontend e backend
+      - name: Build monorepo
+        run: pnpm exec turbo run build
+
+
+  # ===================================
+  # JOB 2: DOCKER BUILD
+  # ===================================
+
+  docker-build:
+    name: Build backend image
+    runs-on: ubuntu-latest
+
+    needs: validate
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Valida se a imagem pode ser construída
+      # Não publica a imagem em nenhum registry
+      - name: Build Docker image
+        run: |
+          docker build \
+            --file apps/back/Dockerfile \
+            --tag sistarefas-back:ci \
+            .
