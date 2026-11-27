@@ -48,7 +48,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Executa os testes unitários
+      # Executa os testes unitários do backend
       - name: Run unit tests
         env:
           NODE_ENV: test
@@ -64,25 +64,83 @@ jobs:
 
 
   # ===================================
-  # JOB 2: DOCKER BUILD
+  # JOB 2: DOCKER BUILD E SMOKE TEST
   # ===================================
 
   docker-build:
-    name: Build backend image
+    name: Build and Test Docker Image
     runs-on: ubuntu-latest
 
     needs: validate
 
     steps:
 
+      # Baixa o código do repositório
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      # Valida se a imagem pode ser construída
-      # Não publica a imagem em nenhum registry
+      # Constrói a imagem Docker
       - name: Build Docker image
         run: |
           docker build \
             --file apps/back/Dockerfile \
             --tag sistarefas-back:ci \
             .
+
+      # Inicia o container e verifica a API
+      - name: Run container and check health
+        run: |
+          set -euo pipefail
+
+          container_name="sistarefas-back-ci"
+
+          echo "Iniciando container do SisTarefas..."
+
+          docker run -d \
+            --name "$container_name" \
+            -p 127.0.0.1:3333:3333 \
+            -e NODE_ENV=production \
+            -e PORT=3333 \
+            -e DATABASE_URL=postgresql://ci:ci@127.0.0.1:5432/sistarefas_test \
+            -e JWT_SECRET=ci-only-secret-not-used-in-production-123456 \
+            -e ACCESS_TOKEN=ci-only-token \
+            sistarefas-back:ci
+
+          echo "Aguardando a API iniciar..."
+
+          for attempt in $(seq 1 30); do
+
+            if response=$(curl --fail --silent \
+              http://127.0.0.1:3333/health/live 2>/dev/null); then
+
+              echo "API respondeu corretamente!"
+              echo "Resposta:"
+              echo "$response"
+
+              exit 0
+            fi
+
+            container_running=$(docker inspect \
+              --format='{{.State.Running}}' \
+              "$container_name" 2>/dev/null || echo "false")
+
+            if [ "$container_running" != "true" ]; then
+              echo "ERRO: O container parou durante a inicialização."
+              docker logs "$container_name" || true
+              exit 1
+            fi
+
+            echo "Tentativa $attempt/30: API ainda não respondeu..."
+            sleep 2
+
+          done
+
+          echo "ERRO: A API não respondeu dentro do tempo esperado."
+          docker logs "$container_name" || true
+          exit 1
+
+      # Remove o container mesmo se alguma etapa falhar
+      - name: Cleanup Docker container
+        if: always()
+        run: |
+          docker rm --force sistarefas-back-ci || true
