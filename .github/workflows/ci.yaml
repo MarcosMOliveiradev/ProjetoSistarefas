@@ -1,15 +1,13 @@
+
 name: SisTarefas - CI
 
-# Executa quando houver push ou Pull Request
 on:
   push:
   pull_request:
 
-# Permissões mínimas necessárias
 permissions:
   contents: read
 
-# Cancela execuções antigas da mesma branch
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -24,7 +22,6 @@ jobs:
     name: Tests and Build
     runs-on: ubuntu-latest
 
-    # Banco PostgreSQL temporário para este job
     services:
       postgres:
         image: postgres:18.1-alpine
@@ -37,7 +34,6 @@ jobs:
         ports:
           - 5432:5432
 
-        # Aguarda o PostgreSQL ficar disponível
         options: >-
           --health-cmd "pg_isready -U ci -d sistarefas_test"
           --health-interval 10s
@@ -46,17 +42,14 @@ jobs:
 
     steps:
 
-      # Baixa o código do repositório
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      # Configura Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 26.13.0
 
-      # Instala pnpm
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
         with:
@@ -64,17 +57,16 @@ jobs:
           run_install: false
           cache: true
 
-      # Instala as dependências
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Executa as migrações do banco de testes
+      # Cria a estrutura do banco de testes
       - name: Run database migrations
         env:
           DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/sistarefas_test
         run: pnpm --filter @sistearefas/back migrate
 
-      # Executa os testes unitários do backend
+      # Executa os testes unitários
       - name: Run unit tests
         env:
           NODE_ENV: test
@@ -83,6 +75,16 @@ jobs:
           JWT_SECRET: ci-only-secret-not-used-in-production-123456
           ACCESS_TOKEN: ci-only-token
         run: pnpm exec turbo run test
+
+      # Executa os testes de integração com PostgreSQL
+      - name: Run integration tests
+        env:
+          NODE_ENV: test
+          PORT: 3333
+          DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/sistarefas_test
+          JWT_SECRET: ci-only-secret-not-used-in-production-123456
+          ACCESS_TOKEN: ci-only-token
+        run: pnpm --filter @sistearefas/back test:integration
 
       # Compila frontend e backend
       - name: Build monorepo
@@ -101,11 +103,9 @@ jobs:
 
     steps:
 
-      # Baixa o código do repositório
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      # Constrói a imagem Docker
       - name: Build Docker image
         run: |
           docker build \
@@ -113,7 +113,6 @@ jobs:
             --tag sistarefas-back:ci \
             .
 
-      # Inicia o container e verifica a API
       - name: Run container and check health
         run: |
           set -euo pipefail
@@ -165,7 +164,6 @@ jobs:
           docker logs "$container_name" || true
           exit 1
 
-      # Remove o container mesmo se alguma etapa falhar
       - name: Cleanup Docker container
         if: always()
         run: |

@@ -14,6 +14,7 @@
     "criapresenca": "tsx src/teste/job/criaPresencaJob.ts",
     "fechapresenca": "tsx src/teste/job/fechaPresencaJob.ts",
     "test": "vitest run",
+    "test:integration": "vitest run --config vite.integration.config.ts",
     "test:watch": "vitest"
   },
   "keywords": [],
