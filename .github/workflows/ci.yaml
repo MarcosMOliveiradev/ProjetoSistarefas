@@ -17,12 +17,32 @@ concurrency:
 jobs:
 
   # ===================================
-  # JOB 1: TESTES E BUILD
+  # JOB 1: TESTES, BANCO E BUILD
   # ===================================
 
   validate:
     name: Tests and Build
     runs-on: ubuntu-latest
+
+    # Banco PostgreSQL temporário para este job
+    services:
+      postgres:
+        image: postgres:18.1-alpine
+
+        env:
+          POSTGRES_DB: sistarefas_test
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+
+        ports:
+          - 5432:5432
+
+        # Aguarda o PostgreSQL ficar disponível
+        options: >-
+          --health-cmd "pg_isready -U ci -d sistarefas_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
 
@@ -48,12 +68,18 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Executa as migrações do banco de testes
+      - name: Run database migrations
+        env:
+          DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/sistarefas_test
+        run: pnpm --filter @sistearefas/back migrate
+
       # Executa os testes unitários do backend
       - name: Run unit tests
         env:
           NODE_ENV: test
           PORT: 3333
-          DATABASE_URL: postgresql://ci:ci@localhost:5432/sistarefas_test
+          DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/sistarefas_test
           JWT_SECRET: ci-only-secret-not-used-in-production-123456
           ACCESS_TOKEN: ci-only-token
         run: pnpm exec turbo run test
