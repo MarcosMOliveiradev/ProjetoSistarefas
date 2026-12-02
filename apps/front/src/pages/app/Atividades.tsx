@@ -1,11 +1,11 @@
 import { Helmet } from "react-helmet-async";
-import { DataPicker } from "../../components/dataPicker";
-import { TabelaAtividades } from "@/components/tabelaAtividades";
-import { Button } from "@/components/ui/button";
-import { CriarAtividadeButton } from "@/components/criarAtividadeButton";
+import { DataPicker } from "../../components/DataPicker";
+import { TabelaAtividades } from "@/components/TabelaAtividades";
+import { Button } from "@/components/ui/Button";
+import { CriarAtividadeButton } from "@/components/CriarAtividadeButton";
 import { useCallback, useState } from "react";
-import type { tarefasDTO } from "@/dtos/tarefasDTO";
-import { SearchTarefas } from "@/components/searchTarefas";
+import type { tarefasDTO } from "@/dtos/TarefasDTO";
+import { SearchTarefas } from "@/components/SearchTarefas";
 
 export function Atividades() {
     const [tarefas, setTarefas] = useState<tarefasDTO[]>([])

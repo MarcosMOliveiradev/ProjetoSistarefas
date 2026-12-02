@@ -1,5 +1,5 @@
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ChartContainer } from "./ui/chart";
+import { ChartContainer } from "./ui/Chart";
 
 const chartConfig = {
   mes: {

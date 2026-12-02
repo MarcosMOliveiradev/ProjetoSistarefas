@@ -1,14 +1,14 @@
 import z from "zod";
-import { Dialog, DialogContent, DialogHeader } from "./ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "./ui/form";
+import { Dialog, DialogContent, DialogHeader } from "./ui/Dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "./ui/Form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Input } from "./ui/input";
+import { Input } from "./ui/Input";
 import { format } from "date-fns"
-import { Button } from "./ui/button";
-import { api } from "@/lib/axios";
+import { Button } from "./ui/Button";
+import { api } from "@/lib/Axios";
 import { toast } from "sonner";
-import { AppErrors } from "@/lib/appErrors";
+import { AppErrors } from "@/lib/AppErrors";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 interface Props {

@@ -1,15 +1,15 @@
-import { api } from "@/lib/axios";
+import { api } from "@/lib/Axios";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
-import { DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "./ui/form";
-import { Input } from "./ui/input";
-import { Button } from "./ui/button";
-import type { gruposDTO } from "@/dtos/gruposDTO";
+import { DialogContent, DialogHeader, DialogTitle } from "./ui/Dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "./ui/Form";
+import { Input } from "./ui/Input";
+import { Button } from "./ui/Button";
+import type { gruposDTO } from "@/dtos/GruposDTO";
 
 type UpdateGrupoProps = {
   id: string

@@ -7,8 +7,20 @@ import { findAnaliseMensalController } from "./findAnaliseMensalController.ts";
 import { analiseForPdfController } from "./analiseForPdfController.ts";
 import { countAnaliseController } from "./countAnaliseController.ts";
 import { findAnaliseForPeriodController } from "./findAnaliseForPeriodController.ts";
+import { deleteAnaliseMensalController } from "./deleteAnaliseMensalController.ts";
 
 export async function analiseRoute(app: FastifyInstance) {
+  app.withTypeProvider<ZodTypeProvider>().delete('/delete', {
+    onRequest: [verifyJwt],
+    schema: {
+      tags: ['Analise Mensal'],
+      summary: 'Exclui um ou mais selos mensais',
+      body: z.object({
+        ids: z.array(z.string().min(1)).min(1).max(100),
+      }),
+    },
+  }, async (request, reply) => deleteAnaliseMensalController(request, reply))
+
   app.withTypeProvider<ZodTypeProvider>().post('/create', {
         onRequest: [verifyJwt],
         schema: {

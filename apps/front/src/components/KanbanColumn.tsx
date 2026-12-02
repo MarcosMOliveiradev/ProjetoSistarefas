@@ -1,7 +1,7 @@
 import { useDroppable } from "@dnd-kit/core";
-import type { KanbanDTO } from "@/dtos/kanbanDTO";
+import type { KanbanDTO } from "@/dtos/KanbanDTO";
 import { CardKanban } from "./CardKanban";
-import { ScrollArea } from "./ui/scroll-area";
+import { ScrollArea } from "./ui/ScrollArea";
 
 type ColumnId = "TODO" | "IN_PROGRESS" | "DONE";
 

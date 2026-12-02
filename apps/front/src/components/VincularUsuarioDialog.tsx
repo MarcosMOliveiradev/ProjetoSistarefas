@@ -1,8 +1,8 @@
-import { Dialog, DialogContent, DialogHeader } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogHeader } from "@/components/ui/Dialog"
 import { useQuery, useMutation } from "@tanstack/react-query"
-import { findUser } from "@/api/findUser"
-import { api } from "@/lib/axios"
-import { Button } from "./ui/button"
+import { findUser } from "@/api/FindUser"
+import { api } from "@/lib/Axios"
+import { Button } from "./ui/Button"
 import { useState } from "react"
 import { toast } from "sonner"
 

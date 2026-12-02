@@ -1,20 +1,24 @@
-import { findUser } from "@/api/findUser"
+import { findUser } from "@/api/FindUser"
 import { CriarSelo } from "@/components/CriarSelo"
-import { Button } from "@/components/ui/button"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Spinner } from "@/components/ui/spinner"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import type { analiseDTO } from "@/dtos/analiseDTO"
-import type { userDTO, usersDTO } from "@/dtos/userDto"
-import { api } from "@/lib/axios"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { Button } from "@/components/ui/Button"
+import { Checkbox } from "@/components/ui/Checkbox"
+import { ScrollArea } from "@/components/ui/ScrollArea"
+import { Spinner } from "@/components/ui/Spinner"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table"
+import type { analiseDTO } from "@/dtos/AnaliseDTO"
+import type { userDTO, usersDTO } from "@/dtos/UserDto"
+import { api } from "@/lib/Axios"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { Helmet } from "react-helmet-async"
 import { PiMedalFill } from "react-icons/pi"
+import { Trash2 } from "lucide-react"
+import { toast } from "sonner"
 
 export function AnaliseMensal() {
   const [usuarioSelecionado, setUsuarioSelecionado] = useState<string | null>(null)
   const [criarSelo, setCriarSelo] = useState<usersDTO[] | null>(null)
+  const [selosSelecionados, setSelosSelecionados] = useState<string[]>([])
 
   // Buscar dados do usuário logado
   const queryClient = useQueryClient()
@@ -47,6 +51,35 @@ export function AnaliseMensal() {
         !!userIdConsulta
     })
 
+  const excluirSelosMutation = useMutation({
+    mutationFn: async (ids: string[]) => {
+      const { data } = await api.delete<{ deletedCount: number }>("/analise/delete", {
+        data: { ids },
+      })
+      return data.deletedCount
+    },
+    onSuccess: async (deletedCount) => {
+      await queryClient.invalidateQueries({ queryKey: ["analises", userIdConsulta] })
+      setSelosSelecionados([])
+      toast.success(`${deletedCount} selo(s) excluído(s).`)
+    },
+    onError: () => toast.error("Não foi possível excluir os selos."),
+  })
+
+  function excluirSelos(ids: string[]) {
+    if (ids.length === 0 || excluirSelosMutation.isPending) return
+    const confirmacao = ids.length === 1
+      ? "Deseja excluir este selo?"
+      : `Deseja excluir os ${ids.length} selos selecionados?`
+    if (window.confirm(confirmacao)) excluirSelosMutation.mutate(ids)
+  }
+
+  function alternarSelecao(id: string) {
+    setSelosSelecionados((atuais) =>
+      atuais.includes(id) ? atuais.filter((selecionado) => selecionado !== id) : [...atuais, id]
+    )
+  }
+
   return (
     <div className="m-10 h-[80%]">
       <Helmet title="SELOS"/>
@@ -58,7 +91,10 @@ export function AnaliseMensal() {
             <select
               className="w-full border p-2 rounded"
               value={usuarioSelecionado ?? ""}
-              onChange={(e) => setUsuarioSelecionado(e.target.value)}
+              onChange={(e) => {
+                setUsuarioSelecionado(e.target.value)
+                setSelosSelecionados([])
+              }}
             >
               <option value="">Selecione um usuário</option>
               {usuarios?.map((u: any) => (
@@ -81,6 +117,17 @@ export function AnaliseMensal() {
       )}
 
       <h1>Consultar Selos</h1>
+      {isInformatica && selosSelecionados.length > 1 && (
+        <Button
+          variant="destructive"
+          className="my-3"
+          onClick={() => excluirSelos(selosSelecionados)}
+          disabled={excluirSelosMutation.isPending}
+        >
+          <Trash2 className="mr-2 h-4 w-4" />
+          {excluirSelosMutation.isPending ? "Excluindo..." : `Excluir ${selosSelecionados.length} selos`}
+        </Button>
+      )}
       <ScrollArea className="h-[60%] border rounded overflow-x-auto">
         <div className="w-full overflow-x-auto">
           <Table className="min-w-[1000px] text-xs sm:text-sm">
@@ -96,6 +143,7 @@ export function AnaliseMensal() {
                 <TableHead className="text-center text-xs sm:text-sm">Faltas I.</TableHead>
                 <TableHead className="text-center text-xs sm:text-sm">% participação I.</TableHead>
                 <TableHead className="text-center text-xs sm:text-sm">Selos</TableHead>
+              {isInformatica && <TableHead className="text-center text-xs sm:text-sm">Excluir</TableHead>}
               </TableRow>
             </TableHeader>
 
@@ -103,7 +151,7 @@ export function AnaliseMensal() {
               {isPending && <Spinner />}
               {analise?.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center">
+                  <TableCell colSpan={isInformatica ? 11 : 10} className="text-center">
                     Nenhuma presença encontrada
                   </TableCell>
                 </TableRow>
@@ -136,6 +184,27 @@ export function AnaliseMensal() {
                       dados.selo
                     }
                   </TableCell>
+                  {isInformatica && (
+                    <TableCell className="text-center">
+                      <div className="flex items-center justify-center gap-2">
+                        <Checkbox
+                          aria-label={`Selecionar selo de ${dados.mes}/${dados.ano}`}
+                          checked={selosSelecionados.includes(dados.id)}
+                          onCheckedChange={() => alternarSelecao(dados.id)}
+                          disabled={excluirSelosMutation.isPending}
+                        />
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Excluir selo de ${dados.mes}/${dados.ano}`}
+                          onClick={() => excluirSelos([dados.id])}
+                          disabled={excluirSelosMutation.isPending}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  )}
                   {/* <TableCell>
                     <button
                       className="bg-slate-700 text-white px-3 py-1 rounded hover:bg-slate-500"

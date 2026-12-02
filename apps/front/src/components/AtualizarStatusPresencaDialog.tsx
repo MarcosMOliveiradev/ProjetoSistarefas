@@ -2,20 +2,20 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
-} from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
+} from "@/components/ui/Dialog"
+import { Button } from "@/components/ui/Button"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
+} from "@/components/ui/Select"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { api } from "@/lib/axios"
+import { api } from "@/lib/Axios"
 import { useState } from "react"
 import { toast } from "sonner"
-import type { presecaDTOS } from "@/dtos/presencaDTOS"
+import type { presecaDTOS } from "@/dtos/PresencaDTOS"
 
 interface Props {
   presenca: presecaDTOS

@@ -3,6 +3,14 @@ import { AnaliseMensalRepository } from '../../application/repositories/AnaliseM
 
 export class AnaliseMensalInMemoryRepository extends AnaliseMensalRepository {
   public items: AnalisesMensais[] = []
+  async deleteMany(ids: string[], usuarioId?: string): Promise<number> {
+    const idsSet = new Set(ids)
+    const matching = this.items.filter(item =>
+      idsSet.has(item.id) && (!usuarioId || item.usuarioId === usuarioId)
+    )
+    this.items = this.items.filter(item => !matching.includes(item))
+    return matching.length
+  }
   async create(item: AnalisesMensais): Promise<void> { this.items.push(item) }
   async findByUserAndPeriod(userId: string, mes: number, ano: number): Promise<AnalisesMensais | null> { return this.items.find(item => item.usuarioId === userId && item.mes === mes && item.ano === ano) ?? null }
   async findHistoricoUsuario(userId: string): Promise<AnalisesMensais[]> { return this.items.filter(item => item.usuarioId === userId) }

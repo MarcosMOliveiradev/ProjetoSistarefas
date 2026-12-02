@@ -1,22 +1,22 @@
 import { useEffect, useState } from "react";
-import { Button } from "./ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
-import { Input } from "./ui/input";
+import { Button } from "./ui/Button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/Dialog";
+import { Input } from "./ui/Input";
 import { 
     Select, 
     SelectContent,
     SelectItem,
     SelectTrigger, 
     SelectValue 
-} from "./ui/select";
-import { Textarea } from "./ui/textarea";
+} from "./ui/Select";
+import { Textarea } from "./ui/Textarea";
 import { CirclePlay } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/lib/axios";
+import { api } from "@/lib/Axios";
 import z from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Form, FormControl, FormField, FormItem, FormLabel } from "./ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel } from "./ui/Form";
 import { toast } from "sonner";
 
 const video = z.object({

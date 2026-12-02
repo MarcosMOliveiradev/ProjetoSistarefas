@@ -3,9 +3,9 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/lib/axios";
+import { api } from "@/lib/Axios";
 
-import type { KanbanDTO } from "@/dtos/kanbanDTO";
+import type { KanbanDTO } from "@/dtos/KanbanDTO";
 
 import {
   Dialog,
@@ -14,10 +14,10 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+} from "@/components/ui/Dialog";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Textarea } from "@/components/ui/Textarea";
 import {
   Form,
   FormField,
@@ -25,8 +25,8 @@ import {
   FormLabel,
   FormControl,
   FormMessage,
-} from "@/components/ui/form";
-import { ScrollArea } from "./ui/scroll-area";
+} from "@/components/ui/Form";
+import { ScrollArea } from "./ui/ScrollArea";
 
 const updateDetailsSchema = z.object({
   id: z.string(),
@@ -249,11 +249,13 @@ export function KanbanDetalhesDialog({
                       <FormItem>
                         <FormLabel>Descrição</FormLabel>
                         <FormControl>
-                          <Textarea
-                            className="min-h-[140px]"
-                            {...field}
-                            disabled={!canEdit || mutation.isPending}
-                          />
+                          <ScrollArea className="max-h-[25rem]">
+                            <Textarea
+                              className="min-h-[140px]"
+                              {...field}
+                              disabled={!canEdit || mutation.isPending}
+                            />
+                          </ScrollArea>
                         </FormControl>
                         <FormMessage />
                       </FormItem>

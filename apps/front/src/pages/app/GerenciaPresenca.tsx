@@ -1,11 +1,11 @@
 import { AtualizarStatusPresencaDialog } from "@/components/AtualizarStatusPresencaDialog";
-import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import type { presecaDTOS } from "@/dtos/presencaDTOS";
-import { api } from "@/lib/axios";
+import { Button } from "@/components/ui/Button";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/Form";
+import { ScrollArea } from "@/components/ui/ScrollArea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
+import type { presecaDTOS } from "@/dtos/PresencaDTOS";
+import { api } from "@/lib/Axios";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
@@ -13,9 +13,9 @@ import { useForm } from "react-hook-form";
 import { format, parseISO } from "date-fns"
 import { ptBR } from "date-fns/locale"
 import z from "zod";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
-import { cn } from "@/lib/utils";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/Popover";
+import { Calendar } from "@/components/ui/Calendar";
+import { cn } from "@/lib/Utils";
 import { useQuery } from "@tanstack/react-query";
 
 const statusSchema = z.object({

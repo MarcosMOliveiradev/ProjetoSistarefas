@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { AnalisesMensais } from "../../application/entities/analisesMensais.ts";
 import { AnaliseMensalRepository } from "../../application/repositories/AnaliseMensalRepository.ts";
 import { db } from "../connection.ts";
@@ -6,6 +6,22 @@ import { schema } from "../drizzle/index.ts";
 import { seloEnum } from "../../application/entities/Roles.ts";
 
 export class AnaliseMensalDrizzleRepository extends AnaliseMensalRepository {
+  async deleteMany(ids: string[], usuarioId?: string): Promise<number> {
+    const condition = usuarioId
+      ? and(
+          inArray(schema.analisesMensais.id, ids),
+          eq(schema.analisesMensais.usuarioId, usuarioId)
+        )
+      : inArray(schema.analisesMensais.id, ids)
+
+    const deleted = await db
+      .delete(schema.analisesMensais)
+      .where(condition)
+      .returning({ id: schema.analisesMensais.id })
+
+    return deleted.length
+  }
+
   async findAnaliseForPeriod(mes: number, ano: number): Promise<AnalisesMensais[]> {
     const row = await db.select({
       id: schema.analisesMensais.id,

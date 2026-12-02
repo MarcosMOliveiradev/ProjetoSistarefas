@@ -1,12 +1,12 @@
-import { findUser } from "@/api/findUser";
-import type { usersDTO } from "@/dtos/userDto";
-import { api } from "@/lib/axios";
+import { findUser } from "@/api/FindUser";
+import type { usersDTO } from "@/dtos/UserDto";
+import { api } from "@/lib/Axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./ui/dialog";
-import { Input } from "./ui/input";
-import { Checkbox } from "./ui/checkbox";
-import { Button } from "./ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./ui/Dialog";
+import { Input } from "./ui/Input";
+import { Checkbox } from "./ui/Checkbox";
+import { Button } from "./ui/Button";
 
 export function AdicionarColaboradoresDialog({
   kanbanId,
@@ -102,7 +102,7 @@ export function AdicionarColaboradoresDialog({
                     <div className="flex flex-col">
                       <span className="text-sm font-medium">{u.name}</span>
                       <span className="text-xs text-muted-foreground">
-                        {u.id}
+                        {u.matricula}
                       </span>
                     </div>
                   </label>

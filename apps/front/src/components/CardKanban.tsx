@@ -1,11 +1,11 @@
-import type { KanbanDTO } from "@/dtos/kanbanDTO";
+import type { KanbanDTO } from "@/dtos/KanbanDTO";
 import { useDraggable } from "@dnd-kit/core"
 import { useState } from "react";
-import { Button } from "./ui/button";
+import { Button } from "./ui/Button";
 import { AdicionarColaboradoresDialog } from "./AdicionarColaboradoresDialog";
 import { KanbanDetalhesDialog } from "./KanbanDetalhesDialog";
 import { CancelarKanbanDialog } from "./CancelarKanbanDialog";
-import { getProfile } from "@/api/profile";
+import { getProfile } from "@/api/Profile";
 import { useQuery } from "@tanstack/react-query";
 
 export function CardKanban({ item }: { item: KanbanDTO }) {

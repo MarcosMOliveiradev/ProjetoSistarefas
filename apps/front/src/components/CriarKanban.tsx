@@ -1,22 +1,23 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog"
-import { Button } from "./ui/button"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "./ui/form"
-import { Input } from "./ui/input"
-import { Textarea } from "./ui/textarea"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "./ui/Dialog"
+import { Button } from "./ui/Button"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "./ui/Form"
+import { Input } from "./ui/Input"
+import { Textarea } from "./ui/Textarea"
 import z from "zod"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { api } from "@/lib/axios"
+import { api } from "@/lib/Axios"
 import { toast } from "sonner"
+import { ScrollArea } from "./ui/ScrollArea"
 
 const criarKanbanSchema = z.object({
   titulo: z.string().min(2, "Título deve ter pelo menos 2 caracteres").max(80, "Título muito longo"),
   descricao: z
     .string()
     .min(5, "Descrição deve ter pelo menos 5 caracteres")
-    .max(500, "Descrição muito longa"),
+    .max(1000, "Descrição muito longa"),
   codAtividades: z.coerce
     .number()
     .int("Código deve ser um número inteiro")
@@ -131,11 +132,13 @@ export function CriarKanban({ onSubmit }: CriarKanbanProps) {
                 <FormItem>
                   <FormLabel>Descrição</FormLabel>
                   <FormControl>
-                    <Textarea
-                      placeholder="Ex: Iniciando o kanban digital"
-                      className="min-h-[110px]"
-                      {...field}
-                    />
+                    <ScrollArea className="max-h-[25rem]">
+                      <Textarea
+                        placeholder="Ex: Iniciando o kanban digital"
+                        className="min-h-[110px]"
+                        {...field}
+                      />
+                    </ScrollArea>
                   </FormControl>
                   <FormMessage />
                 </FormItem>

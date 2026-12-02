@@ -1,5 +1,5 @@
-import { AppErrors } from "@/lib/appErrors"
-import { api } from "@/lib/axios"
+import { AppErrors } from "@/lib/AppErrors"
+import { api } from "@/lib/Axios"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useForm } from "react-hook-form"
@@ -11,11 +11,11 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "./ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel } from "./ui/form"
-import { Input } from "./ui/input"
-import { Textarea } from "./ui/textarea"
-import { Button } from "./ui/button"
+} from "./ui/Dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel } from "./ui/Form"
+import { Input } from "./ui/Input"
+import { Textarea } from "./ui/Textarea"
+import { Button } from "./ui/Button"
 
 
 const newCodSchema = z.object({

@@ -1,20 +1,20 @@
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 import { Helmet } from "react-helmet-async";
 import { flexRender, getCoreRowModel, getFilteredRowModel, getSortedRowModel, useReactTable, type ColumnDef, type ColumnFiltersState, type SortingState, type VisibilityState } from "@tanstack/react-table"
-import { Checkbox } from "@/components/ui/checkbox";
-import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/Checkbox";
+import { Button } from "@/components/ui/Button";
 import { ArrowUpDown } from "lucide-react";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { listFeedback } from "@/api/listFeedbacks";
-import type { FeedbackDTO } from "@/dtos/feedbackDTO";
-import { Spinner } from "@/components/ui/spinner";
-import { StatusCell } from "@/components/atualizaStatusFeedback";
-import { api } from "@/lib/axios";
+import { listFeedback } from "@/api/ListFeedbacks";
+import type { FeedbackDTO } from "@/dtos/FeedbackDTO";
+import { Spinner } from "@/components/ui/Spinner";
+import { StatusCell } from "@/components/AtualizaStatusFeedback";
+import { api } from "@/lib/Axios";
 import { toast } from "sonner";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import type { userDTO } from "@/dtos/userDto";
-import { DetalhesFeedback } from "@/components/detalhesFeedback";
+import { ScrollArea } from "@/components/ui/ScrollArea";
+import type { userDTO } from "@/dtos/UserDto";
+import { DetalhesFeedback } from "@/components/DetalhesFeedback";
 
 
 export function FeedbackRelatorio() {

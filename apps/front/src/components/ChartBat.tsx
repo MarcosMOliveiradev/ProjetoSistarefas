@@ -1,5 +1,5 @@
 import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ChartContainer } from "./ui/chart";
+import { ChartContainer } from "./ui/Chart";
 
 const chartConfig = {
   atividades: {

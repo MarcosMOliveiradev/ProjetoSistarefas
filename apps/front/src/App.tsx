@@ -1,10 +1,10 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { Helmet, HelmetProvider } from 'react-helmet-async'
-import './index.css'
+import './Index.css'
 
-import { queryClient } from './lib/react-query'
-import { AppRoutes } from './pages/rotes'
-import { AuthContextProvider } from './context/authContext'
+import { queryClient } from './lib/ReactQuery'
+import { AppRoutes } from './pages/Rotes'
+import { AuthContextProvider } from './context/AuthContext'
 import { Toaster } from 'sonner'
 
 export function App() {

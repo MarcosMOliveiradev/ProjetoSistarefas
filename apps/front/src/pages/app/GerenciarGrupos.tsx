@@ -1,6 +1,6 @@
 import { CriarGrupos } from "@/components/CriarGrupos";
-import { TabelaGrupos } from "@/components/tabelaGrupos";
-import { Button } from "@/components/ui/button";
+import { TabelaGrupos } from "@/components/TabelaGrupos";
+import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import { Helmet } from "react-helmet-async"
 

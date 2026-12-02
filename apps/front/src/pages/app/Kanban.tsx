@@ -1,8 +1,8 @@
-import { getProfile } from "@/api/profile";
+import { getProfile } from "@/api/Profile";
 import { CriarKanban } from "@/components/CriarKanban";
 import { KanbanColumn } from "@/components/KanbanColumn";
-import type { KanbanDTO } from "@/dtos/kanbanDTO";
-import { api } from "@/lib/axios";
+import type { KanbanDTO } from "@/dtos/KanbanDTO";
+import { api } from "@/lib/Axios";
 import { DndContext, type DragEndEvent } from "@dnd-kit/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
