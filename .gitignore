@@ -2,11 +2,7 @@ node_modules
 .env
 prisma/database.db
 
-*.jpg
-*.png
-*.mp4
-*jpeg
-*.gif
+apps/back/uploads/*
 .db
 
 build
@@ -23,6 +19,9 @@ node_modules
 dist
 dist-ssr
 *.local
+.env.docker
+.env.compose
+*.dump
 
 .vscode/*
 !.vscode/extensions.json
