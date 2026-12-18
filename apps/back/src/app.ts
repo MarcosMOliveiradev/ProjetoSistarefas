@@ -22,8 +22,6 @@ import { atividadeRouter } from './controller/atividade/routes.ts';
 import { tarefasRoutes } from './controller/tarefas/routes.ts';
 import { feedbackRoutes } from './controller/feedback/routes.ts';
 import { routesGrupos } from './controller/grupos/routes.ts';
-import "./application/useCase/grupos/function/criaPresencaJob.ts"
-import "./application/useCase/grupos/function/fechaPresencaJob.ts"
 import { analiseRoute } from './controller/analiseMensal/route.ts';
 import { kanbanRoute } from './controller/kanban/route.ts';
 import { refreshController } from './controller/user/refreshController.ts';

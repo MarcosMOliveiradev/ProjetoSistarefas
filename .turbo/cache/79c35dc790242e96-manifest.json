@@ -1,0 +1,1 @@
+{"files":{"apps/back/.turbo/turbo-build.log":{"size":436,"mtime_nanos":1796298190342525500,"mode":420,"is_dir":false},"apps/back/dist":{"size":0,"mtime_nanos":0,"mode":0,"is_dir":true},"apps/back/dist/server.js":{"size":220827,"mtime_nanos":1796298190254386700,"mode":420,"is_dir":false}},"order":["apps/back/.turbo/turbo-build.log","apps/back/dist","apps/back/dist/server.js"]}
