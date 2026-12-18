@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
     Table,
     TableBody,
@@ -20,6 +20,7 @@ import { Dialog } from "./ui/Dialog";
 import { UpdateTarefas } from "./UpdateTarefas";
 import { FindUserId } from "./FindUserId";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Checkbox } from "./ui/Checkbox";
 
 export function TabelaAtividades({ dados }: any) {
     //descrição do usuario da atividade
@@ -31,6 +32,7 @@ export function TabelaAtividades({ dados }: any) {
     // filtro de ordenação
     const [sortCol, setSortCol] = useState<string | null>(null);
     const [sortDir, setSortDir] = useState<"asc" | "desc" | null>(null);
+    const [tarefasSelecionadas, setTarefasSelecionadas] = useState<string[]>([]);
 
     const queryClient = useQueryClient();
 
@@ -113,6 +115,16 @@ export function TabelaAtividades({ dados }: any) {
         return dadosOrdenados.slice(inicio, fim);
     }, [dadosOrdenados, pagina]);
 
+    // Mantém seleções entre páginas, mas descarta IDs quando o filtro/período muda.
+    useEffect(() => {
+        const idsDisponiveis = new Set(dados.map((dado: tarefasDTO) => dado.tarefas.id));
+        setTarefasSelecionadas((selecionadas) => {
+            const atualizadas = selecionadas.filter((id) => idsDisponiveis.has(id));
+            return atualizadas.length === selecionadas.length ? selecionadas : atualizadas;
+        });
+        setPagina(1);
+    }, [dados]);
+
     const deleteAtividade = useMutation({
         mutationFn: async (id: string) => {
             await api.post('/tarefas/deletar', {
@@ -128,6 +140,48 @@ export function TabelaAtividades({ dados }: any) {
         }
     })
 
+    const deleteAtividadesSelecionadas = useMutation({
+        mutationFn: async (ids: string[]) => {
+            const falhas: unknown[] = [];
+
+            // Envia uma requisição por vez para evitar sobrecarregar o navegador/API.
+            for (const id of ids) {
+                try {
+                    await api.post('/tarefas/deletar', { id, ativado: false });
+                } catch (err) {
+                    falhas.push(err);
+                }
+            }
+
+            if (falhas.length > 0) {
+                throw new Error(`${falhas.length} de ${ids.length} atividade(s) não puderam ser deletadas.`);
+            }
+        },
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ["atividades"] });
+            setTarefasSelecionadas([]);
+            toast.success("Atividades deletadas com sucesso!");
+        },
+        onError: async (err) => {
+            await queryClient.invalidateQueries({ queryKey: ["atividades"] });
+            toast.error(err instanceof Error ? err.message : "Erro ao deletar atividades.");
+        },
+    });
+
+    function toggleTarefa(id: string) {
+        setTarefasSelecionadas((selecionadas) => selecionadas.includes(id)
+            ? selecionadas.filter((selecionado) => selecionado !== id)
+            : [...selecionadas, id]);
+    }
+
+    function toggleTodasTarefas() {
+        const ids = dadosPaginados.map((dado: tarefasDTO) => dado.tarefas.id);
+        const todasSelecionadas = ids.length > 0 && ids.every((id: string) => tarefasSelecionadas.includes(id));
+        setTarefasSelecionadas((selecionadas) => todasSelecionadas
+            ? selecionadas.filter((id) => !ids.includes(id))
+            : [...new Set([...selecionadas, ...ids])]);
+    }
+
     async function handleDelete(id: string) {
         try {
             await deleteAtividade.mutateAsync(id)
@@ -142,11 +196,33 @@ export function TabelaAtividades({ dados }: any) {
 
     return (
         <div className='m-4 max-w-full text-muted-foreground'>
+            <div className="mb-3 flex items-center gap-3">
+                <Button
+                    type="button"
+                    variant="destructive"
+                    disabled={tarefasSelecionadas.length === 0 || deleteAtividadesSelecionadas.isPending}
+                    onClick={() => {
+                        if (window.confirm(`Deseja deletar ${tarefasSelecionadas.length} atividade(s) selecionada(s)?`)) {
+                            deleteAtividadesSelecionadas.mutate(tarefasSelecionadas);
+                        }
+                    }}
+                >
+                    {deleteAtividadesSelecionadas.isPending ? "Deletando..." : `Deletar selecionadas (${tarefasSelecionadas.length})`}
+                </Button>
+                <span className="text-sm">Selecione atividades em qualquer página da tabela.</span>
+            </div>
             <ScrollArea>
                 <div className="h-[40rem]">
                     <Table>
                         <TableHeader>
                             <TableRow>
+                                <TableHead className="w-[40px] text-center">
+                                    <Checkbox
+                                        aria-label="Selecionar todas as atividades"
+                                        checked={dadosPaginados.length > 0 && dadosPaginados.every((dado: tarefasDTO) => tarefasSelecionadas.includes(dado.tarefas.id))}
+                                        onCheckedChange={toggleTodasTarefas}
+                                    />
+                                </TableHead>
                                 <TableHead className="w-[30px] text-sm text-center text-muted-foreground">DATA</TableHead>
                                 <TableHead
                                     className="w-[30px] text-sm text-center cursor-pointer"
@@ -181,6 +257,13 @@ export function TabelaAtividades({ dados }: any) {
                             {
                                 dadosPaginados.map((dado: tarefasDTO) => (
                                     <TableRow className='text-center' key={dado.tarefas.id}>
+                                        <TableCell>
+                                            <Checkbox
+                                                aria-label={`Selecionar atividade ${dado.tarefas.item}`}
+                                                checked={tarefasSelecionadas.includes(dado.tarefas.id)}
+                                                onCheckedChange={() => toggleTarefa(dado.tarefas.id)}
+                                            />
+                                        </TableCell>
                                         <TableCell className="text-sm w-[30px]">{dado.tarefas.data}</TableCell>
                                         <TableCell className="text-sm w-[30px]">{dado.tarefas.item}</TableCell>
                                         <TableCell className="text-sm w-[30px]">{dado.tarefas.cod_atividade}</TableCell>
